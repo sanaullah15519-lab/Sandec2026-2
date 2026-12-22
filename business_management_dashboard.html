@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BusinessOS — Management Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{--navy:#142b4a;--blue:#2563eb;--bg:#f4f7fb;--text:#1e293b;--muted:#64748b;--line:#e5eaf1;--green:#15966a;--red:#dc4545;--orange:#d97706;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,Segoe UI,Arial,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer;border:0}
+.app{display:flex;min-height:100vh}.sidebar{width:245px;background:var(--navy);color:#dce7f5;padding:22px 14px;position:fixed;inset:0 auto 0 0;overflow:auto;z-index:5}
+.brand{font-size:21px;font-weight:800;color:white;padding:4px 12px 26px;letter-spacing:.2px}.brand span{color:#73a8ff}
+.nav-label{font-size:10px;color:#90a6c2;text-transform:uppercase;letter-spacing:1.5px;padding:14px 12px 7px}
+.nav{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border-radius:9px;color:#dce7f5;background:transparent;text-align:left;margin:2px 0}
+.nav:hover,.nav.active{background:#28476c;color:white}.nav .ico{width:19px;text-align:center;font-size:16px}
+.sidebar-foot{font-size:11px;color:#9fb2ca;padding:20px 12px}
+.main{margin-left:245px;width:calc(100% - 245px);min-width:0}.topbar{height:76px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px;position:sticky;top:0;z-index:4}
+.top-left{display:flex;align-items:center;gap:14px}.business-name{font-size:18px;font-weight:750}.subtle{color:var(--muted);font-size:12px}.top-actions{display:flex;align-items:center;gap:10px}.date-select,.control{border:1px solid var(--line);background:#fff;padding:9px 11px;border-radius:8px;color:var(--text)}
+.avatar{width:35px;height:35px;border-radius:50%;background:#e7efff;color:#2454a1;display:grid;place-items:center;font-weight:700}
+.content{padding:27px 30px;max-width:1600px;margin:auto}.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:22px}.page-head h1{font-size:23px;margin:0 0 4px}.page-head p{margin:0;color:var(--muted)}
+.btn{background:var(--blue);color:white;padding:10px 14px;border-radius:8px;font-weight:650}.btn:hover{filter:brightness(.95)}.btn.secondary{background:#edf3ff;color:#2454a1}.btn.ghost{background:white;border:1px solid var(--line);color:var(--text)}.btn.danger{background:#fff0f0;color:var(--red)}
+.grid{display:grid;gap:16px}.kpis{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}.card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:18px;box-shadow:0 2px 8px rgba(20,43,74,.025);min-width:0}
+.kpi-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}.kpi-icon{width:32px;height:32px;border-radius:9px;background:#eef4ff;display:grid;place-items:center;color:#3265b8;font-size:16px}.kpi-value{font-size:25px;font-weight:800;margin:12px 0 3px;letter-spacing:-.5px}.trend{font-size:11px;color:var(--muted)}.positive{color:var(--green)}.negative{color:var(--red)}
+.two-col{grid-template-columns:1.55fr 1fr}.three-col{grid-template-columns:repeat(3,minmax(0,1fr))}.card-title{font-size:14px;font-weight:750;margin:0 0 3px}.card-sub{color:var(--muted);font-size:11px;margin-bottom:15px}.chart-wrap{height:255px;position:relative}.chart-wrap.small{height:205px}
+.alert-list{display:grid;gap:10px}.alert{display:flex;gap:10px;padding:10px;border-radius:9px;background:#fff8eb;border:1px solid #f7e6c7}.alert.red{background:#fff2f2;border-color:#f5d4d4}.alert.green{background:#effaf5;border-color:#d2eee0}.alert-dot{width:8px;height:8px;border-radius:50%;background:var(--orange);margin-top:6px;flex:none}.alert.red .alert-dot{background:var(--red)}.alert.green .alert-dot{background:var(--green)}.alert strong{display:block;font-size:12px}.alert span{font-size:11px;color:var(--muted)}
+.table-card{padding:0;overflow:hidden}.table-head{padding:17px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line)}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:left;padding:12px 16px;border-bottom:1px solid #edf0f5;font-size:12px}th{color:var(--muted);font-weight:650;background:#fbfcfe}td{color:#334155}.badge{display:inline-block;border-radius:20px;padding:4px 8px;font-size:10px;font-weight:700;background:#edf3ff;color:#2858a8}.badge.good{background:#eaf8f1;color:#16845d}.badge.warn{background:#fff5e5;color:#a96808}.badge.bad{background:#fff0f0;color:#c43c3c}.actions{display:flex;gap:6px}.icon-btn{background:#f3f6fa;color:#526174;border-radius:6px;padding:6px 8px}
+.section{display:none}.section.active{display:block}.section-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:16px}
+.progress-row{margin:14px 0}.progress-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px}.progress{height:8px;background:#edf1f6;border-radius:20px;overflow:hidden}.progress>span{display:block;height:100%;background:var(--blue);border-radius:20px}
+.empty{padding:32px;text-align:center;color:var(--muted)}
+.modal-backdrop{position:fixed;inset:0;background:#10233d80;display:none;align-items:center;justify-content:center;padding:18px;z-index:20}.modal-backdrop.show{display:flex}.modal{width:min(560px,100%);background:white;border-radius:15px;padding:22px;max-height:90vh;overflow:auto}.modal h2{margin:0 0 16px;font-size:18px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}.field label{font-size:11px;color:var(--muted);font-weight:650}.field input,.field select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;outline:none}.field input:focus,.field select:focus{border-color:#7ba7f5}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.toolbar input{padding:9px 11px;border:1px solid var(--line);border-radius:8px;min-width:180px}
+.settings-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.setting-card h3{font-size:14px;margin:0 0 15px}.setting-card .field{margin-bottom:12px}
+.notice{padding:12px 14px;background:#eef5ff;border:1px solid #dce9ff;color:#31588e;border-radius:9px;font-size:12px;margin-bottom:16px}
+.mobile-menu{display:none;background:transparent;font-size:20px;color:var(--navy)}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.two-col{grid-template-columns:1fr}.three-col{grid-template-columns:1fr 1fr}}
+@media(max-width:720px){.sidebar{transform:translateX(-100%);transition:.2s}.sidebar.open{transform:translateX(0)}.main{margin-left:0;width:100%}.mobile-menu{display:block}.topbar{padding:0 15px;height:65px}.content{padding:20px 14px}.topbar .subtle{display:none}.top-actions .date-select{max-width:130px}.kpis{gap:10px}.card{padding:14px}.kpi-value{font-size:20px}.three-col,.section-grid,.settings-grid{grid-template-columns:1fr}.page-head{align-items:center}.page-head h1{font-size:20px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+  <div class="brand">Business<span>OS</span></div>
+  <div class="nav-label">Workspace</div>
+  <button class="nav active" data-page="overview"><span class="ico">▦</span>Executive Overview</button>
+  <button class="nav" data-page="sales"><span class="ico">↗</span>Sales</button>
+  <button class="nav" data-page="operations"><span class="ico">⚙</span>Operations</button>
+  <button class="nav" data-page="marketing"><span class="ico">◎</span>Marketing</button>
+  <button class="nav" data-page="finance"><span class="ico">₹</span>Finance</button>
+  <button class="nav" data-page="manpower"><span class="ico">♙</span>Manpower / HR</button>
+  <button class="nav" data-page="productivity"><span class="ico">◷</span>Productivity</button>
+  <button class="nav" data-page="roi"><span class="ico">◈</span>ROI & Profitability</button>
+  <div class="nav-label">Management</div>
+  <button class="nav" data-page="reports"><span class="ico">▤</span>Reports</button>
+  <button class="nav" data-page="settings"><span class="ico">⚑</span>Settings</button>
+  <div class="sidebar-foot">BusinessOS · Local edition<br>Data is stored in this browser.</div>
+</aside>
+<main class="main">
+<header class="topbar">
+ <div class="top-left"><button class="mobile-menu" id="mobileMenu">☰</button><div><div class="business-name" id="headerBusiness">Your Business</div><div class="subtle">Business performance at a glance</div></div></div>
+ <div class="top-actions"><select class="date-select" id="dateFilter"><option value="all">All time</option><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="week">This week</option><option value="month" selected>This month</option><option value="lastmonth">Last month</option><option value="quarter">This quarter</option><option value="year">This year</option></select><button class="btn secondary" id="quickAdd">＋ Add record</button><div class="avatar">BO</div></div>
+</header>
+<div class="content">
+<section class="section active" id="page-overview">
+ <div class="page-head"><div><h1>Executive Overview</h1><p>Here’s what’s happening across your business.</p></div><button class="btn ghost" id="exportOverview">↓ Export summary</button></div>
+ <div class="grid kpis" id="overviewKpis"></div>
+ <div class="grid two-col">
+  <div class="card"><div class="card-title">Revenue & Expenses</div><div class="card-sub">Monthly trend based on recorded transactions</div><div class="chart-wrap"><canvas id="overviewTrend"></canvas></div></div>
+  <div class="card"><div class="card-title">Business alerts</div><div class="card-sub">Items that may need your attention</div><div class="alert-list" id="alerts"></div></div>
+ </div>
+ <div class="grid two-col" style="margin-top:16px">
+  <div class="card"><div class="card-title">Sales by category / service</div><div class="card-sub">Revenue mix for the selected period</div><div class="chart-wrap small"><canvas id="overviewProducts"></canvas></div></div>
+  <div class="card"><div class="card-title">Recent activity</div><div class="card-sub">Latest business records</div><div id="recentActivity"></div></div>
+ </div>
+</section>
+<section class="section" id="page-sales">
+ <div class="page-head"><div><h1>Sales Dashboard</h1><p>Track orders, revenue and sales performance.</p></div><button class="btn" data-add="sales">＋ Add sale</button></div>
+ <div class="grid kpis" id="salesKpis"></div>
+ <div class="grid two-col"><div class="card"><div class="card-title">Monthly sales trend</div><div class="card-sub">Recorded sales revenue</div><div class="chart-wrap"><canvas id="salesTrend"></canvas></div></div><div class="card"><div class="card-title">Sales by product / service</div><div class="card-sub">Revenue contribution</div><div class="chart-wrap"><canvas id="salesProducts"></canvas></div></div></div>
+ <div class="card table-card" style="margin-top:16px"><div class="table-head"><div><div class="card-title">Sales records</div><div class="card-sub">Add, edit or remove sales entries</div></div><div class="toolbar"><input id="salesSearch" placeholder="Search sales…"><button class="btn secondary" data-export="sales">Export CSV</button></div></div><div class="table-wrap" id="salesTable"></div></div>
+</section>
+<section class="section" id="page-operations">
+ <div class="page-head"><div><h1>Operations</h1><p>Monitor delivery, projects and service execution.</p></div><button class="btn" data-add="operations">＋ Add operation</button></div>
+ <div class="grid kpis" id="operationsKpis"></div>
+ <div class="grid two-col"><div class="card"><div class="card-title">Order status</div><div class="card-sub">Operational workload breakdown</div><div class="chart-wrap"><canvas id="opsChart"></canvas></div></div><div class="card"><div class="card-title">Delivery performance</div><div id="opsProgress"></div></div></div>
+ <div class="card table-card" style="margin-top:16px"><div class="table-head"><div class="card-title">Operations register</div><button class="btn secondary" data-export="operations">Export CSV</button></div><div class="table-wrap" id="operationsTable"></div></div>
+</section>
+<section class="section" id="page-marketing">
+ <div class="page-head"><div><h1>Marketing</h1><p>Understand lead generation, acquisition cost and campaign returns.</p></div><button class="btn" data-add="campaigns">＋ Add campaign</button></div>
+ <div class="grid kpis" id="marketingKpis"></div>
+ <div class="grid two-col"><div class="card"><div class="card-title">Campaign spend</div><div class="card-sub">Marketing investment by campaign</div><div class="chart-wrap"><canvas id="marketingChart"></canvas></div></div><div class="card"><div class="card-title">Lead sources</div><div class="card-sub">Lead volume by source</div><div class="chart-wrap"><canvas id="leadChart"></canvas></div></div></div>
+ <div class="card table-card" style="margin-top:16px"><div class="table-head"><div class="card-title">Campaign register</div><button class="btn secondary" data-export="campaigns">Export CSV</button></div><div class="table-wrap" id="campaignsTable"></div></div>
+</section>
+<section class="section" id="page-finance">
+ <div class="page-head"><div><h1>Finance</h1><p>Keep income, expenses and cash flow in view.</p></div><button class="btn" data-add="expenses">＋ Add expense</button></div>
+ <div class="grid kpis" id="financeKpis"></div>
+ <div class="grid two-col"><div class="card"><div class="card-title">Income vs expenses</div><div class="card-sub">Monthly financial trend</div><div class="chart-wrap"><canvas id="financeTrend"></canvas></div></div><div class="card"><div class="card-title">Expense distribution</div><div class="card-sub">Expense categories</div><div class="chart-wrap"><canvas id="expenseChart"></canvas></div></div></div>
+ <div class="card table-card" style="margin-top:16px"><div class="table-head"><div class="card-title">Expense register</div><div class="toolbar"><button class="btn secondary" data-add="expenses">＋ Add expense</button><button class="btn secondary" data-export="expenses">Export CSV</button></div></div><div class="table-wrap" id="expensesTable"></div></div>
+</section>
+<section class="section" id="page-manpower">
+ <div class="page-head"><div><h1>Manpower / HR</h1><p>Monitor team size, people costs and workforce health.</p></div><button class="btn" data-add="employees">＋ Add employee</button></div>
+ <div class="grid kpis" id="hrKpis"></div>
+ <div class="grid two-col"><div class="card"><div class="card-title">Department headcount</div><div class="card-sub">Active employee distribution</div><div class="chart-wrap"><canvas id="departmentChart"></canvas></div></div><div class="card"><div class="card-title">Team overview</div><div id="teamProgress"></div></div></div>
+ <div class="card table-card" style="margin-top:16px"><div class="table-head"><div class="card-title">Employee directory</div><button class="btn secondary" data-export="employees">Export CSV</button></div><div class="table-wrap" id="employeesTable"></div></div>
+</section>
+<section class="section" id="page-productivity">
+ <div class="page-head"><div><h1>Productivity & Efficiency</h1><p>Measure delivery, utilization and team output.</p></div><button class="btn" data-add="tasks">＋ Add task</button></div>
+ <div class="grid kpis" id="productivityKpis"></div>
+ <div class="grid two-col"><div class="card"><div class="card-title">Task completion</div><div class="card-sub">Completed vs pending tasks</div><div class="chart-wrap"><canvas id="taskChart"></canvas></div></div><div class="card"><div class="card-title">Efficiency indicators</div><div id="efficiencyProgress"></div></div></div>
+ <div class="card table-card" style="margin-top:16px"><div class="table-head"><div class="card-title">Task register</div><button class="btn secondary" data-export="tasks">Export CSV</button></div><div class="table-wrap" id="tasksTable"></div></div>
+</section>
+<section class="section" id="page-roi">
+ <div class="page-head"><div><h1>ROI & Profitability</h1><p>See the returns generated by business investment.</p></div></div>
+ <div class="grid kpis" id="roiKpis"></div>
+ <div class="grid two-col"><div class="card"><div class="card-title">Profit trend</div><div class="card-sub">Revenue less expenses</div><div class="chart-wrap"><canvas id="profitChart"></canvas></div></div><div class="card"><div class="card-title">How metrics are calculated</div><div class="subtle" style="line-height:2.1"><b>Net profit</b> = Revenue − Expenses<br><b>Profit margin</b> = Net profit ÷ Revenue × 100<br><b>Marketing ROI</b> = (Attributed revenue − marketing spend) ÷ spend × 100<br><b>Employee productivity</b> = Completed tasks ÷ Assigned tasks × 100<br><b>Revenue per employee</b> = Revenue ÷ Active employees<br><b>Average order value</b> = Revenue ÷ Number of sales<br><b>Employee ROI</b> = (Revenue − employee cost) ÷ employee cost × 100</div></div></div>
+</section>
+<section class="section" id="page-reports">
+ <div class="page-head"><div><h1>Reports</h1><p>Export business data for sharing and analysis.</p></div><button class="btn" id="exportAll">↓ Export all data</button></div>
+ <div class="grid three-col" id="reportCards"></div>
+ <div class="notice" style="margin-top:16px">Reports use the current date filter. CSV files can be opened in Microsoft Excel or Google Sheets.</div>
+</section>
+<section class="section" id="page-settings">
+ <div class="page-head"><div><h1>Settings</h1><p>Configure your business profile and performance targets.</p></div><button class="btn" id="saveSettings">Save settings</button></div>
+ <div class="grid settings-grid">
+  <div class="card setting-card"><h3>Business profile</h3><div class="field"><label>Business name</label><input id="setName" placeholder="Your Business"></div><div class="field"><label>Currency</label><select id="setCurrency"><option value="INR">INR — ₹ Indian Rupee</option><option value="USD">USD — $ US Dollar</option><option value="EUR">EUR — € Euro</option><option value="GBP">GBP — £ Pound</option></select></div><div class="field"><label>Financial year starts</label><select id="setFY"><option value="4">April</option><option value="1">January</option></select></div></div>
+  <div class="card setting-card"><h3>Business targets</h3><div class="field"><label>Monthly revenue target</label><input type="number" id="setRevenueTarget" min="0"></div><div class="field"><label>Expense budget</label><input type="number" id="setExpenseBudget" min="0"></div><div class="field"><label>Sales target (orders)</label><input type="number" id="setSalesTarget" min="0"></div><div class="field"><label>Marketing budget</label><input type="number" id="setMarketingBudget" min="0"></div><div class="field"><label>Employee productivity target (%)</label><input type="number" id="setProductivityTarget" min="0" max="100"></div></div>
+ </div>
+ <div class="card" style="margin-top:16px"><h3 style="margin-top:0">Data management</h3><p class="subtle">Your information is saved in this browser using LocalStorage. Clearing browser data may erase it. Export a backup regularly.</p><div class="toolbar"><button class="btn secondary" id="importBtn">Import CSV</button><button class="btn secondary" id="backupBtn">Download backup</button><button class="btn danger" id="resetDemo">Reset to demo data</button><input type="file" id="csvFile" accept=".csv,text/csv" hidden></div><div class="subtle" style="margin-top:12px">CSV import adds records to the selected module. Use a header row matching the module's fields.</div></div>
+</section>
+</div></main></div>
+<div class="modal-backdrop" id="modalBackdrop"><div class="modal"><h2 id="modalTitle">Add record</h2><form id="recordForm"><div class="form-grid" id="formFields"></div><div class="modal-actions"><button type="button" class="btn ghost" id="cancelModal">Cancel</button><button class="btn" type="submit">Save record</button></div></form></div></div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const today=()=>new Date().toISOString().slice(0,10);
+const daysAgo=n=>{let d=new Date();d.setDate(d.getDate()-n);return d.toISOString().slice(0,10)};
+const money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:settings.currency||'INR',maximumFractionDigits:0}).format(Number(n)||0);
+const pct=n=>(Number.isFinite(n)?n:0).toFixed(1)+'%';
+const num=n=>Number(n)||0;
+const uid=()=>Math.random().toString(36).slice(2,10);
+const seed={
+ sales:[
+ {id:uid(),date:daysAgo(2),customer:'Apex Industries',product:'Consulting',salesperson:'Ravi',orders:1,amount:85000,source:'Referral'},
+ {id:uid(),date:daysAgo(5),customer:'Bright Retail',product:'Service Plan',salesperson:'Meera',orders:1,amount:42000,source:'Website'},
+ {id:uid(),date:daysAgo(9),customer:'Nova Tech',product:'Implementation',salesperson:'Ravi',orders:1,amount:125000,source:'Google Ads'},
+ {id:uid(),date:daysAgo(15),customer:'Urban Works',product:'Consulting',salesperson:'Asha',orders:1,amount:68000,source:'Social Media'},
+ {id:uid(),date:daysAgo(34),customer:'Greenfield Co',product:'Service Plan',salesperson:'Meera',orders:1,amount:56000,source:'Referral'},
+ {id:uid(),date:daysAgo(45),customer:'Vertex Ltd',product:'Implementation',salesperson:'Asha',orders:1,amount:94000,source:'Website'},
+ {id:uid(),date:daysAgo(68),customer:'Pioneer Group',product:'Consulting',salesperson:'Ravi',orders:1,amount:73000,source:'Google Ads'}
+ ],
+ expenses:[
+ {id:uid(),date:daysAgo(3),category:'Salaries',description:'Monthly payroll',type:'Fixed',amount:95000},
+ {id:uid(),date:daysAgo(6),category:'Rent',description:'Office rent',type:'Fixed',amount:22000},
+ {id:uid(),date:daysAgo(8),category:'Marketing',description:'Digital campaign',type:'Variable',amount:18000},
+ {id:uid(),date:daysAgo(13),category:'Software',description:'Business tools',type:'Fixed',amount:8500},
+ {id:uid(),date:daysAgo(18),category:'Operations',description:'Delivery and supplies',type:'Variable',amount:12500},
+ {id:uid(),date:daysAgo(39),category:'Salaries',description:'Monthly payroll',type:'Fixed',amount:90000},
+ {id:uid(),date:daysAgo(42),category:'Marketing',description:'Lead generation',type:'Variable',amount:14000}
+ ],
+ employees:[
+ {id:uid(),name:'Ravi Kumar',department:'Sales',role:'Sales Lead',status:'Active',joinDate:daysAgo(420),salary:42000,attendance:96},
+ {id:uid(),name:'Meera Nair',department:'Sales',role:'Account Executive',status:'Active',joinDate:daysAgo(280),salary:32000,attendance:98},
+ {id:uid(),name:'Asha Reddy',department:'Operations',role:'Operations Executive',status:'Active',joinDate:daysAgo(190),salary:30000,attendance:94},
+ {id:uid(),name:'Kiran Shah',department:'Marketing',role:'Marketing Associate',status:'Active',joinDate:daysAgo(130),salary:28000,attendance:92},
+ {id:uid(),name:'Dev Patel',department:'Operations',role:'Coordinator',status:'Active',joinDate:daysAgo(65),salary:26000,attendance:97}
+ ],
+ campaigns:[
+ {id:uid(),date:daysAgo(4),name:'Search campaign',channel:'Google Ads',spend:12000,leads:48,conversions:5,attributedRevenue:52000},
+ {id:uid(),date:daysAgo(11),name:'Social awareness',channel:'Social Media',spend:6000,leads:35,conversions:3,attributedRevenue:28000},
+ {id:uid(),date:daysAgo(20),name:'Partner referrals',channel:'Referral',spend:2500,leads:18,conversions:4,attributedRevenue:46000},
+ {id:uid(),date:daysAgo(38),name:'Website refresh',channel:'Website',spend:9000,leads:30,conversions:3,attributedRevenue:32000}
+ ],
+ operations:[
+ {id:uid(),date:daysAgo(2),project:'Apex onboarding',client:'Apex Industries',status:'Completed',dueDate:daysAgo(1),deliveryDays:5},
+ {id:uid(),date:daysAgo(4),project:'Retail rollout',client:'Bright Retail',status:'In Progress',dueDate:daysAgo(-2),deliveryDays:0},
+ {id:uid(),date:daysAgo(10),project:'Nova implementation',client:'Nova Tech',status:'Delayed',dueDate:daysAgo(2),deliveryDays:0},
+ {id:uid(),date:daysAgo(15),project:'Urban support',client:'Urban Works',status:'Completed',dueDate:daysAgo(10),deliveryDays:7}
+ ],
+ tasks:[
+ {id:uid(),date:daysAgo(2),title:'Client onboarding',assignee:'Asha Reddy',status:'Completed',hours:4},
+ {id:uid(),date:daysAgo(3),title:'Prepare proposal',assignee:'Ravi Kumar',status:'Completed',hours:2},
+ {id:uid(),date:daysAgo(4),title:'Campaign report',assignee:'Kiran Shah',status:'In Progress',hours:3},
+ {id:uid(),date:daysAgo(5),title:'Update CRM',assignee:'Meera Nair',status:'Pending',hours:1},
+ {id:uid(),date:daysAgo(7),title:'Process documentation',assignee:'Asha Reddy',status:'Completed',hours:5}
+ ]
+};
+let settings=JSON.parse(localStorage.getItem('bos_settings')||'null')||{name:'Your Business',currency:'INR',fy:4,revenueTarget:300000,expenseBudget:200000,salesTarget:20,marketingBudget:30000,productivityTarget:85};
+let data=JSON.parse(localStorage.getItem('bos_data')||'null')||seed;
+let activePage='overview', editing=null, chartRefs={};
+function save(){localStorage.setItem('bos_data',JSON.stringify(data));localStorage.setItem('bos_settings',JSON.stringify(settings))}
+function dateInRange(date){if(!date)return false;let d=new Date(date+'T00:00:00'),n=new Date(),start=new Date();let f=$('#dateFilter').value;
+ if(f==='all')return true;if(f==='today')return date===today();if(f==='yesterday')return date===daysAgo(1);
+ if(f==='week'){start.setDate(n.getDate()-n.getDay());start.setHours(0,0,0,0);return d>=start&&d<=n}
+ if(f==='month')return d.getMonth()===n.getMonth()&&d.getFullYear()===n.getFullYear();
+ if(f==='lastmonth'){let m=new Date(n.getFullYear(),n.getMonth()-1,1);return d.getMonth()===m.getMonth()&&d.getFullYear()===m.getFullYear()}
+ if(f==='quarter')return Math.floor(d.getMonth()/3)===Math.floor(n.getMonth()/3)&&d.getFullYear()===n.getFullYear();
+ if(f==='year')return d.getFullYear()===n.getFullYear();return true}
+function filtered(type){return data[type].filter(x=>dateInRange(x.date||x.joinDate))}
+function sum(arr,key){return arr.reduce((a,x)=>a+num(x[key]),0)}
+function chart(id,type,labels,sets,opts={}){let el=document.getElementById(id);if(!el||!window.Chart)return;if(chartRefs[id])chartRefs[id].destroy();chartRefs[id]=new Chart(el,{type,data:{labels,datasets:sets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:opts.legend!==false,position:'bottom',labels:{boxWidth:9,usePointStyle:true,font:{size:10}}}},scales:type==='doughnut'?{}:{x:{grid:{display:false},ticks:{font:{size:10}}},y:{beginAtZero:true,grid:{color:'#edf1f6'},ticks:{font:{size:10}}}}}})}
+function kpiHTML(label,value,icon,trend='Based on selected period',good=true){return `<div class="card"><div class="kpi-top"><span>${label}</span><span class="kpi-icon">${icon}</span></div><div class="kpi-value">${value}</div><div class="trend ${good?'positive':'negative'}">${trend}</div></div>`}
+function monthlySeries(type,key){let labels=[],vals=[];for(let i=5;i>=0;i--){let d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);labels.push(d.toLocaleString('en',{month:'short'}));vals.push(sum(data[type].filter(x=>{let z=new Date((x.date||'')+'T00:00:00');return z.getMonth()===d.getMonth()&&z.getFullYear()===d.getFullYear()}),key))}return {labels,vals}}
+function alertsHTML(rev,exp,ops,camps,emps){let a=[];if(rev<settings.revenueTarget)a.push(['red','Revenue is below monthly target',`Revenue ${money(rev)} against target ${money(settings.revenueTarget)}.`]);if(exp>settings.expenseBudget)a.push(['red','Expenses exceed budget',`Expenses ${money(exp)} against budget ${money(settings.expenseBudget)}.`]);if(ops.some(x=>x.status==='Delayed'))a.push(['','Delayed operations need attention',`${ops.filter(x=>x.status==='Delayed').length} delayed project(s) in the selected period.`]);if(camps.length&&sum(camps,'spend')>settings.marketingBudget)a.push(['','Marketing spend is above budget','Review campaign allocation and returns.']);if(emps.filter(x=>x.status==='Active').length===0)a.push(['red','No active employees recorded','Update your employee directory.']);if(!a.length)a.push(['green','Business is looking healthy','No threshold alerts based on current records.']);return a.map(x=>`<div class="alert ${x[0]}"><i class="alert-dot"></i><div><strong>${x[1]}</strong><span>${x[2]}</span></div></div>`).join('')}
+function tableHTML(type,rows){let cols=Object.keys(schema[type]);if(!rows.length)return '<div class="empty">No records for this period. Add a record to get started.</div>';return `<table><thead><tr>${cols.filter(c=>c!=='id').map(c=>`<th>${schema[type][c].label}</th>`).join('')}<th>Actions</th></tr></thead><tbody>${rows.map(r=>`<tr>${cols.filter(c=>c!=='id').map(c=>`<td>${cellValue(c,r[c])}</td>`).join('')}<td><div class="actions"><button class="icon-btn" data-edit="${type}:${r.id}">Edit</button><button class="icon-btn" data-delete="${type}:${r.id}">Delete</button></div></td></tr>`).join('')}</tbody></table>`}
+function cellValue(k,v){if(k==='amount'||k==='spend'||k==='salary'||k==='attributedRevenue')return money(v);if(k==='attendance')return pct(v);if(k==='status'){let c=['Completed','Active'].includes(v)?'good':['Delayed','Exited'].includes(v)?'bad':'warn';return `<span class="badge ${c}">${v}</span>`}return v??'—'}
+function render(){save();$('#headerBusiness').textContent=settings.name||'Your Business';renderOverview();renderSales();renderOperations();renderMarketing();renderFinance();renderHR();renderProductivity();renderROI();renderReports();if(activePage==='settings')loadSettings()}
+function renderOverview(){let s=filtered('sales'),e=filtered('expenses'),emps=data.employees.filter(x=>x.status==='Active'),rev=sum(s,'amount'),exp=sum(e,'amount'),profit=rev-exp,orders=sum(s,'orders')||s.length;$('#overviewKpis').innerHTML=[kpiHTML('Total Revenue',money(rev),'↗'),kpiHTML('Total Expenses',money(exp),'↘'),kpiHTML('Net Profit',money(profit),'₹','Revenue less expenses',profit>=0),kpiHTML('Profit Margin',pct(rev?profit/rev*100:0),'％'),kpiHTML('Total Sales',orders,'▣'),kpiHTML('Customers',new Set(s.map(x=>x.customer)).size,'♙'),kpiHTML('Active Employees',emps.length,'♧'),kpiHTML('Business ROI',pct(exp?(profit/exp)*100:0),'◈')].join('');
+ let r=monthlySeries('sales','amount'),ex=monthlySeries('expenses','amount');chart('overviewTrend','line',r.labels,[{label:'Revenue',data:r.vals,borderColor:'#2563eb',backgroundColor:'#2563eb20',fill:true,tension:.35},{label:'Expenses',data:ex.vals,borderColor:'#e58b39',backgroundColor:'#e58b3920',fill:true,tension:.35}]);
+ $('#alerts').innerHTML=alertsHTML(rev,exp,filtered('operations'),filtered('campaigns'),emps);
+ let products={};s.forEach(x=>products[x.product]=(products[x.product]||0)+num(x.amount));chart('overviewProducts','doughnut',Object.keys(products),[{data:Object.values(products),backgroundColor:['#2563eb','#14a477','#f3a33c','#8b6be8','#e36a78']}]);
+ let recent=[...data.sales.map(x=>({...x,kind:'Sale',desc:x.customer,amount:x.amount})),...data.expenses.map(x=>({...x,kind:'Expense',desc:x.description,amount:-x.amount}))].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
+ $('#recentActivity').innerHTML=recent.length?recent.map(x=>`<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #edf0f5"><div><b style="font-size:12px">${x.desc}</b><div class="subtle">${x.kind} · ${x.date}</div></div><b class="${x.amount>=0?'positive':'negative'}">${money(x.amount)}</b></div>`).join(''):'<div class="empty">No activity yet.</div>'}
+function renderSales(){let s=filtered('sales'),rev=sum(s,'amount'),orders=sum(s,'orders')||s.length;$('#salesKpis').innerHTML=[kpiHTML('Sales Revenue',money(rev),'↗'),kpiHTML('Number of Orders',orders,'▣'),kpiHTML('Average Order Value',money(orders?rev/orders:0),'₹'),kpiHTML('Target Achievement',pct(settings.salesTarget?orders/settings.salesTarget*100:0),'◎')].join('');let m=monthlySeries('sales','amount');chart('salesTrend','bar',m.labels,[{label:'Sales',data:m.vals,backgroundColor:'#3b82f6',borderRadius:5}]);let p={};s.forEach(x=>p[x.product]=(p[x.product]||0)+num(x.amount));chart('salesProducts','doughnut',Object.keys(p),[{data:Object.values(p),backgroundColor:['#2563eb','#14a477','#f3a33c','#8b6be8']}]);let q=s.filter(x=>JSON.stringify(x).toLowerCase().includes(($('#salesSearch')?.value||'').toLowerCase()));$('#salesTable').innerHTML=tableHTML('sales',q)}
+function renderOperations(){let o=filtered('operations'),done=o.filter(x=>x.status==='Completed').length,pending=o.filter(x=>x.status==='In Progress'||x.status==='Pending').length,delayed=o.filter(x=>x.status==='Delayed').length;$('#operationsKpis').innerHTML=[kpiHTML('Total Projects',o.length,'▤'),kpiHTML('Completed',done,'✓'),kpiHTML('Pending',pending,'◷'),kpiHTML('Delayed',delayed,'!','Requires follow-up',!delayed)].join('');chart('opsChart','doughnut',['Completed','In Progress / Pending','Delayed'],[{data:[done,pending,delayed],backgroundColor:['#16a477','#f0a33c','#df5555']}]);$('#opsProgress').innerHTML=progressHTML('Work completion rate',o.length?done/o.length*100:0)+progressHTML('On-time completion',o.length?(o.filter(x=>x.status==='Completed'&&(!x.dueDate||x.date<=x.dueDate)).length/o.length*100):0);$('#operationsTable').innerHTML=tableHTML('operations',o)}
+function renderMarketing(){let c=filtered('campaigns'),sp=sum(c,'spend'),leads=sum(c,'leads'),conv=sum(c,'conversions'),attributed=sum(c,'attributedRevenue'),roi=sp?(attributed-sp)/sp*100:0;$('#marketingKpis').innerHTML=[kpiHTML('Marketing Spend',money(sp),'₹'),kpiHTML('Leads Generated',leads,'◎'),kpiHTML('Cost Per Lead',money(leads?sp/leads:0),'↘'),kpiHTML('Marketing ROI',pct(roi),'◈','Attributed revenue vs spend',roi>=0)].join('');chart('marketingChart','bar',c.map(x=>x.name),[{label:'Spend',data:c.map(x=>x.spend),backgroundColor:'#7c8ee8',borderRadius:5}],{legend:false});let src={};c.forEach(x=>src[x.channel]=(src[x.channel]||0)+num(x.leads));chart('leadChart','doughnut',Object.keys(src),[{data:Object.values(src),backgroundColor:['#2563eb','#16a477','#f3a33c','#8b6be8']}]);$('#campaignsTable').innerHTML=tableHTML('campaigns',c)}
+function renderFinance(){let s=filtered('sales'),e=filtered('expenses'),rev=sum(s,'amount'),exp=sum(e,'amount'),profit=rev-exp;$('#financeKpis').innerHTML=[kpiHTML('Revenue',money(rev),'↗'),kpiHTML('Expenses',money(exp),'↘'),kpiHTML('Net Profit',money(profit),'₹','Revenue less expenses',profit>=0),kpiHTML('Marketing Expenses',money(sum(e.filter(x=>x.category.toLowerCase()==='marketing'),'amount')),'◎')].join('');let a=monthlySeries('sales','amount'),b=monthlySeries('expenses','amount');chart('financeTrend','line',a.labels,[{label:'Income',data:a.vals,borderColor:'#15966a',tension:.3},{label:'Expenses',data:b.vals,borderColor:'#e58b39',tension:.3}]);let cats={};e.forEach(x=>cats[x.category]=(cats[x.category]||0)+num(x.amount));chart('expenseChart','doughnut',Object.keys(cats),[{data:Object.values(cats),backgroundColor:['#2563eb','#14a477','#f3a33c','#8b6be8','#df6875']}]);$('#expensesTable').innerHTML=tableHTML('expenses',e)}
+function renderHR(){let em=data.employees,active=em.filter(x=>x.status==='Active'),cost=sum(active,'salary');$('#hrKpis').innerHTML=[kpiHTML('Total Employees',em.length,'♙'),kpiHTML('Active Employees',active.length,'✓'),kpiHTML('Monthly Employee Cost',money(cost),'₹'),kpiHTML('Average Attendance',pct(active.length?active.reduce((a,x)=>a+num(x.attendance),0)/active.length:0),'◷')].join('');let dep={};active.forEach(x=>dep[x.department]=(dep[x.department]||0)+1);chart('departmentChart','doughnut',Object.keys(dep),[{data:Object.values(dep),backgroundColor:['#2563eb','#14a477','#f3a33c','#8b6be8']}]);$('#teamProgress').innerHTML=Object.entries(dep).map(([k,v])=>progressHTML(k,v/(active.length||1)*100,`${v} employees`)).join('')||'<div class="empty">No employees recorded.</div>';$('#employeesTable').innerHTML=tableHTML('employees',em)}
+function renderProductivity(){let t=filtered('tasks'),done=t.filter(x=>x.status==='Completed').length,pending=t.length-done,rate=t.length?done/t.length*100:0,active=data.employees.filter(x=>x.status==='Active');$('#productivityKpis').innerHTML=[kpiHTML('Productivity',pct(rate),'◷','Completed tasks / assigned tasks',rate>=settings.productivityTarget),kpiHTML('Tasks Completed',done,'✓'),kpiHTML('Pending Tasks',pending,'…'),kpiHTML('Revenue per Active Employee',money(active.length?sum(filtered('sales'),'amount')/active.length:0),'₹')].join('');chart('taskChart','doughnut',['Completed','Pending / In progress'],[{data:[done,pending],backgroundColor:['#16a477','#f0a33c']}]);$('#efficiencyProgress').innerHTML=progressHTML('Task completion',rate)+progressHTML('Productivity target',settings.productivityTarget?rate/settings.productivityTarget*100:0,`Target ${settings.productivityTarget}%`)+progressHTML('Resource utilization',active.length?Math.min(100,done/active.length*20):0);$('#tasksTable').innerHTML=tableHTML('tasks',t)}
+function renderROI(){let s=filtered('sales'),e=filtered('expenses'),c=filtered('campaigns'),em=data.employees.filter(x=>x.status==='Active'),rev=sum(s,'amount'),exp=sum(e,'amount'),profit=rev-exp,sp=sum(c,'spend'),at=sum(c,'attributedRevenue'),salary=sum(em,'salary');$('#roiKpis').innerHTML=[kpiHTML('Overall Business ROI',pct(exp?profit/exp*100:0),'◈'),kpiHTML('Marketing ROI',pct(sp?(at-sp)/sp*100:0),'◎'),kpiHTML('Employee ROI',pct(salary?(rev-salary)/salary*100:0),'♙'),kpiHTML('Revenue per Employee',money(em.length?rev/em.length:0),'₹')].join('');let r=monthlySeries('sales','amount'),x=monthlySeries('expenses','amount');chart('profitChart','line',r.labels,[{label:'Profit',data:r.vals.map((v,i)=>v-x.vals[i]),borderColor:'#15966a',backgroundColor:'#15966a20',fill:true,tension:.3}])}
+function progressHTML(label,value,detail=''){let v=Math.max(0,Math.min(100,num(value)));return `<div class="progress-row"><div class="progress-label"><b>${label}</b><span>${detail||pct(value)}</span></div><div class="progress"><span style="width:${v}%"></span></div></div>`}
+function renderReports(){let types=['sales','expenses','employees','campaigns','operations','tasks'];let labels={sales:'Sales report',expenses:'Expense report',employees:'Employee report',campaigns:'Marketing ROI report',operations:'Operations report',tasks:'Productivity report'};$('#reportCards').innerHTML=types.map(t=>`<div class="card"><div class="card-title">${labels[t]}</div><div class="card-sub">${filtered(t).length} records in selected period</div><button class="btn secondary" data-export="${t}">Export CSV</button></div>`).join('')}
+const schema={
+ sales:{date:{label:'Date',type:'date',required:true},customer:{label:'Customer',required:true},product:{label:'Product / service',required:true},salesperson:{label:'Salesperson'},orders:{label:'Orders',type:'number',required:true},amount:{label:'Revenue amount',type:'number',required:true},source:{label:'Lead source'}},
+ expenses:{date:{label:'Date',type:'date',required:true},category:{label:'Category',required:true},description:{label:'Description'},type:{label:'Expense type',options:['Fixed','Variable']},amount:{label:'Amount',type:'number',required:true}},
+ employees:{name:{label:'Employee name',required:true},department:{label:'Department',required:true},role:{label:'Role'},status:{label:'Status',options:['Active','Exited']},joinDate:{label:'Joining date',type:'date'},salary:{label:'Monthly salary',type:'number'},attendance:{label:'Attendance %',type:'number'}},
+ campaigns:{date:{label:'Date',type:'date',required:true},name:{label:'Campaign name',required:true},channel:{label:'Channel',options:['Google Ads','Social Media','Website','Referral','Other']},spend:{label:'Spend',type:'number',required:true},leads:{label:'Leads',type:'number'},conversions:{label:'Conversions',type:'number'},attributedRevenue:{label:'Attributed revenue',type:'number'}},
+ operations:{date:{label:'Start date',type:'date',required:true},project:{label:'Project / order',required:true},client:{label:'Client'},status:{label:'Status',options:['Completed','In Progress','Pending','Delayed']},dueDate:{label:'Due date',type:'date'},deliveryDays:{label:'Delivery days',type:'number'}},
+ tasks:{date:{label:'Date',type:'date',required:true},title:{label:'Task',required:true},assignee:{label:'Assignee'},status:{label:'Status',options:['Completed','In Progress','Pending']},hours:{label:'Hours',type:'number'}}
+};
+function openModal(type,id=null){editing=id?{type,id}:null;let record=id?data[type].find(x=>x.id===id):{};$('#modalTitle').textContent=(id?'Edit ':'Add ')+type.slice(0,-1)+' record';$('#formFields').innerHTML=Object.entries(schema[type]).map(([k,f])=>`<div class="field"><label>${f.label}${f.required?' *':''}</label>${f.options?`<select name="${k}">${f.options.map(o=>`<option ${record[k]===o?'selected':''}>${o}</option>`).join('')}</select>`:`<input name="${k}" type="${f.type||'text'}" ${f.required?'required':''} ${f.type==='number'?'min="0" step="any"':''} value="${record[k]??(f.type==='date'?today():'')}">`}</div>`).join('');$('#modalBackdrop').classList.add('show');$('#recordForm').dataset.type=type}
+function closeModal(){$('#modalBackdrop').classList.remove('show')}
+$('#recordForm').addEventListener('submit',ev=>{ev.preventDefault();let type=ev.currentTarget.dataset.type,fd=new FormData(ev.currentTarget),obj={};for(let [k,v] of fd.entries()){let f=schema[type][k];obj[k]=f.type==='number'?num(v):v}if(editing){let i=data[type].findIndex(x=>x.id===editing.id);data[type][i]={...data[type][i],...obj}}else data[type].push({id:uid(),...obj});closeModal();render()});
+$('#cancelModal').onclick=closeModal;$('#modalBackdrop').addEventListener('click',e=>{if(e.target.id==='modalBackdrop')closeModal()});
+document.addEventListener('click',e=>{let add=e.target.closest('[data-add]');if(add)openModal(add.dataset.add);let edit=e.target.closest('[data-edit]');if(edit){let [t,id]=edit.dataset.edit.split(':');openModal(t,id)}let del=e.target.closest('[data-delete]');if(del){let [t,id]=del.dataset.delete.split(':');if(confirm('Delete this record? This action cannot be undone.')){data[t]=data[t].filter(x=>x.id!==id);render()}}let ex=e.target.closest('[data-export]');if(ex)exportCSV(ex.dataset.export)});
+$$('.nav').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
+function navigate(page){activePage=page;$$('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$$('.section').forEach(s=>s.classList.toggle('active',s.id==='page-'+page));$('#sidebar').classList.remove('open');if(page==='settings')loadSettings();setTimeout(()=>{if(page==='overview'||page==='sales'||page==='operations'||page==='marketing'||page==='finance'||page==='manpower'||page==='productivity'||page==='roi')render()},20)}
+$('#mobileMenu').onclick=()=>$('#sidebar').classList.toggle('open');$('#dateFilter').onchange=render;$('#quickAdd').onclick=()=>openModal('sales');$('#salesSearch').addEventListener('input',renderSales);
+function exportCSV(type){let rows=type==='all'?Object.entries(data).flatMap(([t,arr])=>arr.map(x=>({module:t,...x}))):filtered(type);if(!rows.length){alert('No records available to export.');return}let headers=[...new Set(rows.flatMap(x=>Object.keys(x)))],csv=[headers.join(','),...rows.map(r=>headers.map(h=>`"${String(r[h]??'').replace(/"/g,'""')}"`).join(','))].join('\r\n');download(csv,`${type}-report-${today()}.csv`,'text/csv')}
+function download(content,name,mime){let a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type:mime}));a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+$('#exportOverview').onclick=()=>exportCSV('all');$('#exportAll').onclick=()=>{let backup={settings,data};download(JSON.stringify(backup,null,2),'businessos-backup.json','application/json')};$('#backupBtn').onclick=$('#exportAll').onclick;
+$('#importBtn').onclick=()=>$('#csvFile').click();
+$('#csvFile').onchange=async e=>{let file=e.target.files[0];if(!file)return;let type=prompt('Import into which module? Enter: sales, expenses, employees, campaigns, operations, tasks');if(!schema[type]){alert('Module not recognised.');e.target.value='';return}try{let text=await file.text(),lines=text.trim().split(/\r?\n/),headers=parseCSVLine(lines.shift()).map(x=>x.trim());let added=0;for(let line of lines){let vals=parseCSVLine(line),obj={id:uid()};headers.forEach((h,i)=>{let key=Object.keys(schema[type]).find(k=>k.toLowerCase()===h.toLowerCase()||schema[type][k].label.toLowerCase()===h.toLowerCase());if(key){let f=schema[type][key];obj[key]=f.type==='number'?num(vals[i]):vals[i]}});if(Object.keys(obj).length>1){data[type].push(obj);added++}}render();alert(`${added} record(s) imported into ${type}.`)}catch(err){alert('Could not import this CSV. Check its format.')}e.target.value=''};
+function parseCSVLine(line){let out=[],cur='',q=false;for(let i=0;i<line.length;i++){let c=line[i];if(c==='"'&&line[i+1]==='"'){cur+='"';i++}else if(c==='"')q=!q;else if(c===','&&!q){out.push(cur);cur=''}else cur+=c}out.push(cur);return out}
+function loadSettings(){$('#setName').value=settings.name;$('#setCurrency').value=settings.currency;$('#setFY').value=settings.fy;$('#setRevenueTarget').value=settings.revenueTarget;$('#setExpenseBudget').value=settings.expenseBudget;$('#setSalesTarget').value=settings.salesTarget;$('#setMarketingBudget').value=settings.marketingBudget;$('#setProductivityTarget').value=settings.productivityTarget}
+$('#saveSettings').onclick=()=>{settings={name:$('#setName').value.trim()||'Your Business',currency:$('#setCurrency').value,fy:num($('#setFY').value),revenueTarget:num($('#setRevenueTarget').value),expenseBudget:num($('#setExpenseBudget').value),salesTarget:num($('#setSalesTarget').value),marketingBudget:num($('#setMarketingBudget').value),productivityTarget:num($('#setProductivityTarget').value)};save();render();alert('Settings saved.')};
+$('#resetDemo').onclick=()=>{if(confirm('This will replace your current records with demo data. Continue?')){data=JSON.parse(JSON.stringify(seed));save();render();alert('Demo data restored.')}};
+render();
+</script>
+</body></html>
